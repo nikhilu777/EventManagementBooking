@@ -55,7 +55,7 @@ Gather is a single-page event ticket booking application built with Flask, MySQL
 5. Run the application on native Windows:
 
    ```powershell
-   waitress-serve --listen=127.0.0.1:8000 wsgi:app
+   python -c "from waitress import serve; from wsgi import app; serve(app, host='127.0.0.1', port=8000)"
    ```
 
    Open [http://127.0.0.1:8000](http://127.0.0.1:8000). For Gunicorn on Linux or WSL, use:
