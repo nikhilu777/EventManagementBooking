@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>Gather | Event tickets, made simple</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark site-nav">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="#" data-view="events"><span class="brand-mark">g.</span> gather</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <div class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+          <button class="nav-link" data-view="events">Discover</button>
+          <button class="nav-link hidden" id="bookings-nav" data-view="bookings">My bookings</button>
+          <button class="nav-link hidden" id="admin-nav" data-view="admin">Admin</button>
+          <button class="btn btn-outline-light btn-sm ms-lg-2 hidden" id="logout-button">Log out</button>
+          <button class="btn btn-light btn-sm ms-lg-2" id="account-button" data-view="auth">Log in / Sign up</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container hero-content">
+      <p class="eyebrow">MAKE ROOM FOR A GOOD TIME</p>
+      <h1>Find your next<br><span>great night out.</span></h1>
+      <p class="hero-copy">The best moments happen together. Discover local events and make them yours.</p>
+      <button class="btn btn-accent btn-lg" data-view="events">Explore events <span aria-hidden="true">→</span></button>
+    </div>
+    <div class="hero-decoration" aria-hidden="true"><span></span><span></span><span></span></div>
+  </header>
+
+  <main class="container page-content">
+    <div id="notice" class="alert hidden" role="status" aria-live="polite"></div>
+
+    <section id="events-panel" class="view-panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow text-accent">OUT THERE, WAITING</p>
+          <h2>Upcoming events</h2>
+        </div>
+        <span class="result-count" id="event-count"></span>
+      </div>
+
+      <form id="search-form" class="filter-panel">
+        <div class="row g-2 align-items-end">
+          <div class="col-12 col-md-4">
+            <label class="form-label" for="filter-name">Search</label>
+            <input class="form-control" id="filter-name" name="name" placeholder="Event or artist">
+          </div>
+          <div class="col-6 col-md-2">
+            <label class="form-label" for="filter-venue">Venue</label>
+            <input class="form-control" id="filter-venue" name="venue" placeholder="Any venue">
+          </div>
+          <div class="col-6 col-md-2">
+            <label class="form-label" for="filter-category">Category</label>
+            <select class="form-select" id="filter-category" name="category">
+              <option value="">All events</option>
+              <option value="concert">Concert</option>
+              <option value="conference">Conference</option>
+              <option value="sports">Sports</option>
+              <option value="theatre">Theatre</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-1">
+            <label class="form-label" for="filter-min-price">Min $</label>
+            <input class="form-control" id="filter-min-price" name="min_price" type="number" min="0" step="0.01" placeholder="0">
+          </div>
+          <div class="col-6 col-md-1">
+            <label class="form-label" for="filter-max-price">Max $</label>
+            <input class="form-control" id="filter-max-price" name="max_price" type="number" min="0" step="0.01" placeholder="Any">
+          </div>
+          <div class="col-6 col-md-1">
+            <label class="form-label" for="filter-date-from">From</label>
+            <input class="form-control" id="filter-date-from" name="date_from" type="date">
+          </div>
+          <div class="col-6 col-md-1">
+            <label class="form-label" for="filter-date-to">To</label>
+            <input class="form-control" id="filter-date-to" name="date_to" type="date">
+          </div>
+          <div class="col-12 d-flex justify-content-end">
+            <button type="reset" class="btn btn-link text-decoration-none me-2">Clear</button>
+            <button type="submit" class="btn btn-dark px-4">Search events</button>
+          </div>
+        </div>
+      </form>
+
+      <div id="events-grid" class="row g-4 mt-2"></div>
+      <div id="events-empty" class="empty-state hidden">
+        <div class="empty-icon" aria-hidden="true">✳</div>
+        <h3>No events found</h3>
+        <p>Try changing your filters or check back soon for something new.</p>
+      </div>
+    </section>
+
+    <section id="auth-panel" class="view-panel hidden">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow text-accent">YOUR NEXT GOOD MEMORY</p>
+          <h2>Welcome to Gather</h2>
+        </div>
+      </div>
+      <div class="row g-4">
+        <div class="col-12 col-lg-6">
+          <div class="form-card h-100">
+            <h3>Log in</h3>
+            <p class="muted-copy">Pick up where you left off.</p>
+            <form id="login-form" class="auth-form">
+              <label class="form-label" for="login-email">Email</label>
+              <input class="form-control mb-3" id="login-email" name="email" type="email" autocomplete="email" required>
+              <label class="form-label" for="login-password">Password</label>
+              <input class="form-control mb-4" id="login-password" name="password" type="password" autocomplete="current-password" required>
+              <button class="btn btn-dark w-100" type="submit">Log in</button>
+            </form>
+          </div>
+        </div>
+        <div class="col-12 col-lg-6">
+          <div class="form-card h-100">
+            <h3>Create an account</h3>
+            <p class="muted-copy">A few details and you're in.</p>
+            <form id="register-form" class="auth-form">
+              <label class="form-label" for="register-name">Name</label>
+              <input class="form-control mb-3" id="register-name" name="name" autocomplete="name" maxlength="120" required>
+              <label class="form-label" for="register-email">Email</label>
+              <input class="form-control mb-3" id="register-email" name="email" type="email" autocomplete="email" required>
+              <label class="form-label" for="register-password">Password</label>
+              <input class="form-control mb-4" id="register-password" name="password" type="password" minlength="8" autocomplete="new-password" required>
+              <button class="btn btn-accent w-100" type="submit">Create account</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="bookings-panel" class="view-panel hidden">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow text-accent">YOUR PLANS, ALL IN ONE PLACE</p>
+          <h2>My bookings</h2>
+        </div>
+      </div>
+      <div id="bookings-list" class="row g-3"></div>
+      <div id="bookings-empty" class="empty-state hidden">
+        <div class="empty-icon" aria-hidden="true">♡</div>
+        <h3>Nothing booked yet</h3>
+        <p>Your next story starts with an event.</p>
+        <button class="btn btn-dark" data-view="events">Find an event</button>
+      </div>
+    </section>
+
+    <section id="admin-panel" class="view-panel hidden">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow text-accent">EVENT MANAGEMENT</p>
+          <h2>Admin workspace</h2>
+        </div>
+      </div>
+      <div class="form-card admin-form-card">
+        <h3 id="event-form-title">Add an event</h3>
+        <form id="event-form" class="row g-3">
+          <div class="col-12 col-md-4">
+            <label class="form-label" for="event-code">Event code</label>
+            <input class="form-control" id="event-code" name="event_code" maxlength="40" required>
+          </div>
+          <div class="col-12 col-md-4">
+            <label class="form-label" for="event-name">Event name</label>
+            <input class="form-control" id="event-name" name="name" maxlength="160" required>
+          </div>
+          <div class="col-12 col-md-4">
+            <label class="form-label" for="event-venue">Venue</label>
+            <input class="form-control" id="event-venue" name="venue" maxlength="160" required>
+          </div>
+          <div class="col-12 col-md-3">
+            <label class="form-label" for="event-category">Category</label>
+            <select class="form-select" id="event-category" name="category" required>
+              <option value="concert">Concert</option>
+              <option value="conference">Conference</option>
+              <option value="sports">Sports</option>
+              <option value="theatre">Theatre</option>
+            </select>
+          </div>
+          <div class="col-12 col-md-3">
+            <label class="form-label" for="event-starts">Date &amp; time</label>
+            <input class="form-control" id="event-starts" name="starts_at" type="datetime-local" required>
+          </div>
+          <div class="col-12 col-md-3">
+            <label class="form-label" for="event-price">Ticket price ($)</label>
+            <input class="form-control" id="event-price" name="ticket_price" type="number" min="0.01" step="0.01" required>
+          </div>
+          <div class="col-12 col-md-3">
+            <label class="form-label" for="event-seats">Available seats</label>
+            <input class="form-control" id="event-seats" name="seats_available" type="number" min="0" step="1" required>
+          </div>
+          <div class="col-12 d-flex justify-content-end gap-2">
+            <button id="cancel-edit" class="btn btn-outline-secondary hidden" type="button">Cancel edit</button>
+            <button class="btn btn-accent px-4" type="submit">Save event</button>
+          </div>
+        </form>
+      </div>
+      <p class="admin-hint mt-3">To protect booking history, events with existing bookings cannot be deleted.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container d-flex flex-column flex-sm-row justify-content-between gap-2">
+      <span><span class="brand-mark">g.</span> gather — make it a moment.</span>
+      <span>Good things happen together.</span>
+    </div>
+  </footer>
+
+  <div class="modal fade" id="booking-modal" tabindex="-1" aria-labelledby="booking-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header border-0">
+          <div><p class="eyebrow text-accent mb-1">SAVE YOUR SPOT</p><h2 class="modal-title fs-4" id="booking-modal-title">Book tickets</h2></div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="booking-form">
+          <div class="modal-body pt-0">
+            <p id="booking-event-label" class="muted-copy"></p>
+            <label class="form-label" for="ticket-count">Number of tickets</label>
+            <input class="form-control" id="ticket-count" name="tickets" type="number" min="1" step="1" value="1" required>
+            <input id="booking-event-id" type="hidden">
+          </div>
+          <div class="modal-footer border-0">
+            <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Not now</button>
+            <button class="btn btn-accent px-4" type="submit">Confirm booking</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="seats-modal" tabindex="-1" aria-labelledby="seats-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content">
+        <div class="modal-header border-0">
+          <h2 class="modal-title fs-5" id="seats-modal-title">Add seats</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="seats-form">
+          <div class="modal-body pt-0">
+            <label class="form-label" for="seats-count">Additional seats</label>
+            <input class="form-control" id="seats-count" type="number" min="1" step="1" required>
+            <input id="seats-event-id" type="hidden">
+          </div>
+          <div class="modal-footer border-0">
+            <button class="btn btn-accent w-100" type="submit">Add seats</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
