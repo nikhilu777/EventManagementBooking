@@ -39,6 +39,15 @@ def create_app(test_config=None):
     app.config.from_mapping(
         SECRET_KEY=os.getenv("SECRET_KEY"),
         JWT_SECRET_KEY=os.getenv("JWT_SECRET_KEY"),
+        ADMIN_ACCESS_CODE=os.getenv("ADMIN_ACCESS_CODE"),
+        SMTP_HOST=os.getenv("SMTP_HOST", "smtp.gmail.com"),
+        SMTP_PORT=os.getenv("SMTP_PORT", "587"),
+        SMTP_USERNAME=os.getenv("SMTP_USERNAME"),
+        SMTP_PASSWORD=os.getenv("SMTP_PASSWORD"),
+        SMTP_FROM=os.getenv("SMTP_FROM") or os.getenv("SMTP_USERNAME"),
+        CEO_CONTACT_EMAIL=os.getenv(
+            "CEO_CONTACT_EMAIL", "nikhilunikhil2004@gmail.com"
+        ),
         JWT_ACCESS_TOKEN_EXPIRES=3600,
         SQLALCHEMY_DATABASE_URI=_database_uri(),
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
@@ -73,13 +82,19 @@ def create_app(test_config=None):
     jwt.init_app(app)
 
     from app.routes.auth import auth_bp
+    from app.routes.admin import admin_bp
     from app.routes.bookings import bookings_bp
+    from app.routes.contact import contact_bp
     from app.routes.events import events_bp
+    from app.routes.profiles import profiles_bp
     from app.routes.web import web_bp
 
     app.register_blueprint(auth_bp)
+    app.register_blueprint(admin_bp)
     app.register_blueprint(events_bp)
     app.register_blueprint(bookings_bp)
+    app.register_blueprint(contact_bp)
+    app.register_blueprint(profiles_bp)
     app.register_blueprint(web_bp)
 
     @jwt.unauthorized_loader
@@ -127,5 +142,19 @@ def create_app(test_config=None):
             db.session.rollback()
             raise click.ClickException("Unable to create the administrator account.") from error
         click.echo(f"Administrator account created for {email}.")
+
+    @app.cli.command("seed-demo-events")
+    def seed_demo_events():
+        """Add a varied set of upcoming events for local demonstration."""
+        from app.demo_data import add_demo_events
+
+        try:
+            added, updated = add_demo_events()
+        except IntegrityError as error:
+            db.session.rollback()
+            raise click.ClickException("Unable to seed demo events.") from error
+        click.echo(
+            f"Added {added} demo events; updated {updated} demo event details."
+        )
 
     return app

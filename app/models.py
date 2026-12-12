@@ -1,4 +1,4 @@
-from datetime import timezone
+from datetime import date, timezone
 from decimal import Decimal
 
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -19,6 +19,12 @@ class User(db.Model):
     )
 
     bookings = db.relationship("Booking", back_populates="user")
+    profile = db.relationship(
+        "UserProfile",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        uselist=False,
+    )
 
     @staticmethod
     def hash_password(password):
@@ -28,12 +34,33 @@ class User(db.Model):
         return check_password_hash(self.password_hash, password)
 
     def to_dict(self):
+        profile = self.profile
         return {
             "id": self.id,
             "name": self.name,
             "email": self.email,
             "role": self.role,
+            "phone_number": profile.phone_number if profile else "",
+            "date_of_birth": (
+                profile.date_of_birth.isoformat()
+                if profile and profile.date_of_birth
+                else ""
+            ),
         }
+
+
+class UserProfile(db.Model):
+    __tablename__ = "user_profiles"
+
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    phone_number = db.Column(db.String(32), nullable=True)
+    date_of_birth = db.Column(db.Date, nullable=True)
+
+    user = db.relationship("User", back_populates="profile")
 
 
 class Event(db.Model):
@@ -88,13 +115,43 @@ class Booking(db.Model):
     event = db.relationship("Event", back_populates="bookings")
 
     def to_dict(self):
+        from app.tickets import create_ticket_code
+
         return {
             "id": self.id,
             "event": self.event.to_dict(),
             "tickets": self.tickets,
+            "ticket_codes": [
+                create_ticket_code(self.id, ticket_number)
+                for ticket_number in range(1, self.tickets + 1)
+            ],
             "total_price": float(Decimal(self.total_price)),
             "booked_at": self.booked_at.replace(tzinfo=timezone.utc)
             .isoformat()
             .replace("+00:00", "Z"),
             "status": self.status,
+        }
+
+
+class ContactMessage(db.Model):
+    __tablename__ = "contact_messages"
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(120), nullable=False)
+    email = db.Column(db.String(254), nullable=False)
+    message = db.Column(db.Text, nullable=False)
+    submitted_at = db.Column(
+        db.DateTime, nullable=False, server_default=db.func.current_timestamp()
+    )
+
+    def to_dict(self):
+        submitted_at = self.submitted_at
+        if submitted_at.tzinfo is None:
+            submitted_at = submitted_at.replace(tzinfo=timezone.utc)
+        return {
+            "id": self.id,
+            "name": self.name,
+            "email": self.email,
+            "message": self.message,
+            "submitted_at": submitted_at.isoformat().replace("+00:00", "Z"),
         }

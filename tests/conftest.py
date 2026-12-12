@@ -14,6 +14,7 @@ def app():
             "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
             "SECRET_KEY": "test-secret-key-with-at-least-32-characters",
             "JWT_SECRET_KEY": "test-jwt-secret-key-with-at-least-32-characters",
+            "ADMIN_ACCESS_CODE": "9898",
         }
     )
     with application.app_context():
@@ -57,8 +58,12 @@ def admin_headers(app, client):
         db.session.commit()
 
     login = client.post(
-        "/api/auth/login",
-        json={"email": "admin@example.com", "password": "admin-secret-password"},
+        "/api/auth/admin-login",
+        json={
+            "email": "admin@example.com",
+            "password": "admin-secret-password",
+            "code": "9898",
+        },
     )
     return {"Authorization": f"Bearer {login.get_json()['access_token']}"}
 

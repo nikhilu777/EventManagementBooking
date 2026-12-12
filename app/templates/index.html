@@ -3,25 +3,71 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111827">
-  <title>Gather | Event tickets, made simple</title>
+  <meta name="theme-color" content="#f5f5f9">
+  <meta name="description" content="Find your people, discover memorable events, and book your next great night out with Events.">
+  <title>Events | Find your next great night out</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/events-mark.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css', v=16) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css', v=1) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css', v=1) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css', v=1) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/public.css', v=11) }}">
 </head>
-<body>
-  <nav class="navbar navbar-expand-lg navbar-dark site-nav">
+<body
+  data-photos-concert='{{ [
+    url_for("static", filename="images/event-concert.webp"),
+    url_for("static", filename="images/event-concert-02.webp"),
+    url_for("static", filename="images/event-concert-03.webp"),
+    url_for("static", filename="images/event-concert-04.webp"),
+    url_for("static", filename="images/event-concert-05.webp")
+  ] | tojson }}'
+  data-photos-conference='{{ [
+    url_for("static", filename="images/event-conference.webp"),
+    url_for("static", filename="images/event-conference-02.webp"),
+    url_for("static", filename="images/event-conference-03.webp"),
+    url_for("static", filename="images/event-conference-04.webp"),
+    url_for("static", filename="images/event-conference-05.webp")
+  ] | tojson }}'
+  data-photos-sports='{{ [
+    url_for("static", filename="images/event-sports.webp"),
+    url_for("static", filename="images/event-sports-02.webp"),
+    url_for("static", filename="images/event-sports-03.webp"),
+    url_for("static", filename="images/event-sports-04.webp"),
+    url_for("static", filename="images/event-sports-05.webp")
+  ] | tojson }}'
+  data-photos-theatre='{{ [
+    url_for("static", filename="images/event-theatre.webp"),
+    url_for("static", filename="images/event-theatre-02.webp"),
+    url_for("static", filename="images/event-theatre-03.webp"),
+    url_for("static", filename="images/event-theatre-04.webp"),
+    url_for("static", filename="images/event-theatre-05.webp")
+  ] | tojson }}'>
+  <nav class="navbar navbar-expand-lg site-nav">
     <div class="container">
-      <a class="navbar-brand fw-bold" href="#" data-view="events"><span class="brand-mark">g.</span> gather</a>
+      <a class="navbar-brand brand-lockup" href="#" data-view="events" aria-label="Events home">
+        <img src="{{ url_for('static', filename='images/events-mark.svg') }}" alt="" class="brand-symbol">
+        <span>events<span class="brand-period">.</span></span>
+      </a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
       <div class="collapse navbar-collapse" id="mainNav">
         <div class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
-          <button class="nav-link" data-view="events">Discover</button>
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" title="Toggle theme">
+            <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"></path></svg>
+            <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 4a8.5 8.5 0 1 0 11.2 11.2Z"></path></svg>
+          </button>
+          <button class="nav-link active" data-view="events">Discover</button>
           <button class="nav-link hidden" id="bookings-nav" data-view="bookings">My bookings</button>
-          <button class="nav-link hidden" id="admin-nav" data-view="admin">Admin</button>
-          <button class="btn btn-outline-light btn-sm ms-lg-2 hidden" id="logout-button">Log out</button>
-          <button class="btn btn-light btn-sm ms-lg-2" id="account-button" data-view="auth">Log in / Sign up</button>
+          <button class="nav-link hidden" id="profile-nav" data-view="profile">Profile</button>
+          <button class="nav-link hidden" id="admin-nav" data-view="admin">Admin dashboard</button>
+          <button class="btn btn-quiet btn-sm ms-lg-2 hidden" id="logout-button">Log out</button>
+          <button class="btn btn-dark-pill btn-sm ms-lg-2" id="account-button" data-view="auth">Sign in <span aria-hidden="true">↗</span></button>
         </div>
       </div>
     </div>
@@ -29,124 +75,318 @@
 
   <header class="hero">
     <div class="container hero-content">
-      <p class="eyebrow">MAKE ROOM FOR A GOOD TIME</p>
-      <h1>Find your next<br><span>great night out.</span></h1>
-      <p class="hero-copy">The best moments happen together. Discover local events and make them yours.</p>
-      <button class="btn btn-accent btn-lg" data-view="events">Explore events <span aria-hidden="true">→</span></button>
+      <div class="hero-copy-block">
+        <p class="hero-kicker"><span class="live-dot"></span> YOUR CITY, IN FULL COLOR</p>
+        <h1>Make a night<br>of <span>something.</span></h1>
+        <p class="hero-copy">Live shows, new ideas, and the kind of plans you’ll talk about tomorrow. Find your next reason to go out.</p>
+        <div class="hero-actions">
+          <button class="btn btn-lime btn-lg" data-view="events">Find your next moment <span aria-hidden="true">↗</span></button>
+          <span class="hero-note"><span class="hero-note-icon" aria-hidden="true">✳</span> Good things happen together</span>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="hero-poster">
+          <div class="poster-topline"><span><i></i> EVENTS / LIVE</span><span>VOL. 01</span></div>
+          <div class="poster-scene">
+            <span class="poster-glow"></span>
+            <span class="poster-beam poster-beam-left"></span>
+            <span class="poster-beam poster-beam-right"></span>
+            <span class="poster-halo"></span>
+            <span class="poster-stage"></span>
+            <span class="poster-crowd"></span>
+            <span class="poster-headline">LIVE<br>OUT LOUD</span>
+            <span class="poster-caption">EVENTS · PEOPLE · MOMENTS</span>
+          </div>
+          <div class="poster-details">
+            <div>
+              <span class="poster-date">YOUR CITY, AFTER DARK</span>
+              <strong>Your next event awaits</strong>
+              <small>Find a show. Book your tickets.</small>
+            </div>
+            <span class="poster-arrow">↗</span>
+          </div>
+        </div>
+        <div class="hero-float-card float-card-top"><span class="float-icon">✳</span><span>FIND YOUR<br><strong>NEW FAVORITE</strong></span></div>
+        <div class="hero-float-card float-card-bottom"><span class="float-live"></span><span>GOOD PLANS<br><strong>START HERE</strong></span><span class="float-arrow">↗</span></div>
+        <span class="hero-art-caption">YOUR CITY, IN FULL COLOR</span>
+      </div>
     </div>
-    <div class="hero-decoration" aria-hidden="true"><span></span><span></span><span></span></div>
   </header>
 
   <main class="container page-content">
     <div id="notice" class="alert hidden" role="status" aria-live="polite"></div>
 
-    <section id="events-panel" class="view-panel">
-      <div class="section-heading">
+    <aside class="workspace-sidebar hidden" id="workspace-sidebar" aria-label="Admin workspace navigation">
+      <div class="workspace-brand">
+        <span class="workspace-brand-mark"><i class="bi bi-calendar2-week-fill" aria-hidden="true"></i></span>
         <div>
-          <p class="eyebrow text-accent">OUT THERE, WAITING</p>
-          <h2>Upcoming events</h2>
+          <strong>Events</strong>
+          <small>Administration</small>
         </div>
-        <span class="result-count" id="event-count"></span>
       </div>
 
-      <form id="search-form" class="filter-panel">
-        <div class="row g-2 align-items-end">
-          <div class="col-12 col-md-4">
-            <label class="form-label" for="filter-name">Search</label>
-            <input class="form-control" id="filter-name" name="name" placeholder="Event or artist">
-          </div>
-          <div class="col-6 col-md-2">
+      <nav class="workspace-nav">
+        <p class="workspace-nav-label">Workspace</p>
+        <button class="workspace-nav-item active" type="button" data-admin-section="overview">
+          <i class="bi bi-grid-1x2" aria-hidden="true"></i><span>Overview</span>
+        </button>
+        <button class="workspace-nav-item" type="button" data-admin-section="events">
+          <i class="bi bi-calendar-event" aria-hidden="true"></i><span>Event management</span>
+        </button>
+        <button class="workspace-nav-item" type="button" data-admin-section="bookings">
+          <i class="bi bi-ticket-perforated" aria-hidden="true"></i><span>Booking management</span>
+        </button>
+        <button class="workspace-nav-item" type="button" data-admin-section="inbox">
+          <i class="bi bi-envelope" aria-hidden="true"></i><span>Messages inbox</span>
+          <span class="workspace-nav-count" id="admin-sidebar-message-count">0</span>
+        </button>
+        <button class="workspace-nav-item" type="button" data-view="events">
+          <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span>Public website</span>
+        </button>
+      </nav>
+
+      <div class="workspace-sidebar-footer">
+        <div class="workspace-avatar" id="workspace-avatar" aria-hidden="true">A</div>
+        <div class="workspace-account">
+          <strong id="workspace-name">Administrator</strong>
+          <small>Admin account</small>
+        </div>
+        <button class="workspace-icon-button" id="workspace-theme-toggle" type="button" aria-label="Toggle theme">
+          <i class="bi bi-moon-stars" aria-hidden="true"></i>
+        </button>
+      </div>
+    </aside>
+    <div class="signed-in-banner hidden" id="signed-in-banner">
+      <div class="signed-in-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 7.5h16v12H4zM4 10h16M8 5v5M16 5v5"></path><path d="M8 14h.01M12 14h.01M16 14h.01"></path></svg>
+      </div>
+      <div class="signed-in-copy">
+        <p class="eyebrow">YOUR EVENTS, ALL IN ONE PLACE</p>
+        <h2>Welcome back, <span id="welcome-name">there</span>.</h2>
+        <p>Discover an upcoming show or check the tickets you’ve booked.</p>
+      </div>
+      <button class="btn btn-dark-pill" type="button" data-view="bookings">My bookings <span aria-hidden="true">↗</span></button>
+    </div>
+
+    <section id="events-panel" class="view-panel">
+      <div class="section-heading">
+        <div class="section-heading-copy">
+          <p class="eyebrow section-eyebrow"><span class="eyebrow-dash"></span> NEXT UP IN YOUR CITY</p>
+          <h2>Upcoming events</h2>
+          <p class="section-subtitle">Fresh shows, festivals, games, and experiences worth getting out for.</p>
+        </div>
+        <div class="events-toolbar">
+          <span class="result-count" id="event-count"><span class="count-dot"></span> 0 events</span>
+          <label class="sort-control" for="event-sort">
+            <span class="visually-hidden">Sort events</span>
+            <select id="event-sort" class="form-select form-select-sm">
+              <option value="soonest">Soonest</option>
+              <option value="price-low">Price: low to high</option>
+              <option value="price-high">Price: high to low</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <form id="search-form" class="search-panel">
+        <div class="search-main">
+          <label class="search-box" for="filter-name">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.2 4.2"></path></svg>
+            <input id="filter-name" name="name" placeholder="Search events, artists, or venues">
+          </label>
+          <button class="btn btn-filter" id="filters-toggle" type="button" aria-expanded="false" aria-controls="advanced-filters">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10m-7 5h4"></path><circle cx="8" cy="7" r="1.5"></circle><circle cx="14" cy="12" r="1.5"></circle><circle cx="12" cy="17" r="1.5"></circle></svg>
+            Filters <span class="filter-count hidden" id="filter-count">0</span>
+          </button>
+          <button type="submit" class="btn btn-lime search-submit">Explore events <span aria-hidden="true">↗</span></button>
+        </div>
+        <div class="category-shortcuts" role="group" aria-label="Filter by event category">
+          <button class="category-chip active" type="button" data-category-filter="" aria-pressed="true"><span class="chip-dot chip-all"></span> All events</button>
+          <button class="category-chip" type="button" data-category-filter="concert" aria-pressed="false"><span class="chip-dot chip-concert"></span> Concerts</button>
+          <button class="category-chip" type="button" data-category-filter="conference" aria-pressed="false"><span class="chip-dot chip-conference"></span> Conferences</button>
+          <button class="category-chip" type="button" data-category-filter="sports" aria-pressed="false"><span class="chip-dot chip-sport"></span> Sports</button>
+          <button class="category-chip" type="button" data-category-filter="theatre" aria-pressed="false"><span class="chip-dot chip-stage"></span> Theatre</button>
+        </div>
+        <div class="advanced-filters hidden" id="advanced-filters">
+          <div class="filter-field">
             <label class="form-label" for="filter-venue">Venue</label>
             <input class="form-control" id="filter-venue" name="venue" placeholder="Any venue">
           </div>
-          <div class="col-6 col-md-2">
+          <div class="filter-field">
             <label class="form-label" for="filter-category">Category</label>
             <select class="form-select" id="filter-category" name="category">
-              <option value="">All events</option>
+              <option value="">All categories</option>
               <option value="concert">Concert</option>
               <option value="conference">Conference</option>
               <option value="sports">Sports</option>
               <option value="theatre">Theatre</option>
             </select>
           </div>
-          <div class="col-6 col-md-1">
-            <label class="form-label" for="filter-min-price">Min $</label>
-            <input class="form-control" id="filter-min-price" name="min_price" type="number" min="0" step="0.01" placeholder="0">
+          <div class="filter-field">
+            <label class="form-label" for="filter-min-price">Min. price</label>
+            <input class="form-control" id="filter-min-price" name="min_price" type="number" min="0" step="0.01" placeholder="₹0">
           </div>
-          <div class="col-6 col-md-1">
-            <label class="form-label" for="filter-max-price">Max $</label>
+          <div class="filter-field">
+            <label class="form-label" for="filter-max-price">Max. price</label>
             <input class="form-control" id="filter-max-price" name="max_price" type="number" min="0" step="0.01" placeholder="Any">
           </div>
-          <div class="col-6 col-md-1">
+          <div class="filter-field">
             <label class="form-label" for="filter-date-from">From</label>
             <input class="form-control" id="filter-date-from" name="date_from" type="date">
           </div>
-          <div class="col-6 col-md-1">
+          <div class="filter-field">
             <label class="form-label" for="filter-date-to">To</label>
             <input class="form-control" id="filter-date-to" name="date_to" type="date">
           </div>
-          <div class="col-12 d-flex justify-content-end">
-            <button type="reset" class="btn btn-link text-decoration-none me-2">Clear</button>
-            <button type="submit" class="btn btn-dark px-4">Search events</button>
+          <div class="filter-actions">
+            <button type="reset" class="btn btn-text">Clear all</button>
           </div>
         </div>
       </form>
 
-      <div id="events-grid" class="row g-4 mt-2"></div>
+      <div id="events-grid" class="row g-4 events-grid"></div>
       <div id="events-empty" class="empty-state hidden">
         <div class="empty-icon" aria-hidden="true">✳</div>
         <h3>No events found</h3>
         <p>Try changing your filters or check back soon for something new.</p>
+        <button class="btn btn-dark-pill" type="button" data-view="auth">Get event updates <span aria-hidden="true">↗</span></button>
       </div>
     </section>
 
     <section id="auth-panel" class="view-panel hidden">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow text-accent">YOUR NEXT GOOD MEMORY</p>
-          <h2>Welcome to Gather</h2>
-        </div>
-      </div>
-      <div class="row g-4">
-        <div class="col-12 col-lg-6">
-          <div class="form-card h-100">
-            <h3>Log in</h3>
-            <p class="muted-copy">Pick up where you left off.</p>
+      <div class="auth-shell">
+        <div class="auth-form-panel">
+          <a class="auth-brand" href="#" data-view="events" aria-label="Events home">
+            <img src="{{ url_for('static', filename='images/events-mark.svg') }}" alt="">
+            <span>events<span>.</span></span>
+          </a>
+          <div class="auth-tabs" role="tablist" aria-label="Account options">
+            <button class="auth-tab active" type="button" role="tab" aria-selected="true" aria-controls="login-view" data-auth-tab="login">Sign in</button>
+            <button class="auth-tab" type="button" role="tab" aria-selected="false" aria-controls="register-view" data-auth-tab="register">Create account</button>
+            <button class="auth-tab" type="button" role="tab" aria-selected="false" aria-controls="admin-view" data-auth-tab="admin">Admin</button>
+          </div>
+          <div class="auth-form-view" id="login-view" role="tabpanel">
+            <h2>Welcome back</h2>
+            <p class="auth-description">Sign in to discover upcoming events, book tickets, and manage your plans.</p>
             <form id="login-form" class="auth-form">
-              <label class="form-label" for="login-email">Email</label>
-              <input class="form-control mb-3" id="login-email" name="email" type="email" autocomplete="email" required>
+              <label class="form-label" for="login-email">Email address</label>
+              <input class="form-control" id="login-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
               <label class="form-label" for="login-password">Password</label>
-              <input class="form-control mb-4" id="login-password" name="password" type="password" autocomplete="current-password" required>
-              <button class="btn btn-dark w-100" type="submit">Log in</button>
+              <input class="form-control" id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+              <button class="auth-submit" type="submit">Sign in <span aria-hidden="true">↗</span></button>
             </form>
+            <p class="auth-switch-copy">New to Events? <button type="button" data-auth-tab="register">Create an account</button></p>
           </div>
-        </div>
-        <div class="col-12 col-lg-6">
-          <div class="form-card h-100">
-            <h3>Create an account</h3>
-            <p class="muted-copy">A few details and you're in.</p>
+          <div class="auth-form-view hidden" id="register-view" role="tabpanel" hidden>
+            <h2>Find your people</h2>
+            <p class="auth-description">Join to find upcoming events, reserve tickets, and keep every plan in one place.</p>
             <form id="register-form" class="auth-form">
-              <label class="form-label" for="register-name">Name</label>
-              <input class="form-control mb-3" id="register-name" name="name" autocomplete="name" maxlength="120" required>
-              <label class="form-label" for="register-email">Email</label>
-              <input class="form-control mb-3" id="register-email" name="email" type="email" autocomplete="email" required>
+              <label class="form-label" for="register-name">Your name</label>
+              <input class="form-control" id="register-name" name="name" autocomplete="name" maxlength="120" placeholder="Alex Morgan" required>
+              <label class="form-label" for="register-email">Email address</label>
+              <input class="form-control" id="register-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
               <label class="form-label" for="register-password">Password</label>
-              <input class="form-control mb-4" id="register-password" name="password" type="password" minlength="8" autocomplete="new-password" required>
-              <button class="btn btn-accent w-100" type="submit">Create account</button>
+              <input class="form-control" id="register-password" name="password" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required>
+              <button class="auth-submit" type="submit">Create account <span aria-hidden="true">↗</span></button>
             </form>
+            <p class="auth-switch-copy">Already have an account? <button type="button" data-auth-tab="login">Sign in</button></p>
+          </div>
+          <div class="auth-form-view hidden" id="admin-view" role="tabpanel" hidden>
+            <h2>Administrator access</h2>
+            <p class="auth-description">Sign in with your administrator account and access code to manage events and business reports.</p>
+            <form id="admin-login-form" class="auth-form">
+              <label class="form-label" for="admin-login-email">Administrator email</label>
+              <input class="form-control" id="admin-login-email" name="email" type="email" autocomplete="username" placeholder="admin@example.com" required>
+              <label class="form-label" for="admin-login-password">Password</label>
+              <input class="form-control" id="admin-login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+              <label class="form-label" for="admin-login-code">Admin access code</label>
+              <input class="form-control" id="admin-login-code" name="code" type="password" inputmode="numeric" autocomplete="off" placeholder="Enter your admin code" required>
+              <button class="auth-submit" type="submit">Open admin workspace <span aria-hidden="true">↗</span></button>
+            </form>
+            <p class="auth-switch-copy">Not an administrator? <button type="button" data-auth-tab="login">Sign in as a user</button></p>
           </div>
         </div>
+        <aside class="auth-welcome" aria-label="Welcome to Events">
+          <div class="auth-orbit auth-orbit-top" aria-hidden="true"></div>
+          <div class="auth-orbit auth-orbit-bottom" aria-hidden="true"></div>
+          <div class="auth-welcome-content">
+            <span class="auth-welcome-kicker"><span></span> YOUR NEXT GOOD MEMORY</span>
+            <h2>Your next event<br>starts here.</h2>
+            <p>Discover live shows, festivals, games, and experiences. Book tickets and make a night of it.</p>
+            <span class="auth-welcome-note">Find the event. Book your moment.</span>
+          </div>
+          <span class="auth-welcome-mark" aria-hidden="true">g.</span>
+        </aside>
       </div>
     </section>
 
     <section id="bookings-panel" class="view-panel hidden">
-      <div class="section-heading">
+      <div class="booking-workspace-header">
         <div>
           <p class="eyebrow text-accent">YOUR PLANS, ALL IN ONE PLACE</p>
           <h2>My bookings</h2>
         </div>
+        <button class="btn btn-accent" type="button" data-view="events">
+          <i class="bi bi-plus-lg" aria-hidden="true"></i> Book another event
+        </button>
       </div>
-      <div id="bookings-list" class="row g-3"></div>
+
+      <div class="booking-stat-grid" aria-label="Booking summary">
+        <article class="booking-stat-card">
+          <span class="booking-stat-icon"><i class="bi bi-ticket-perforated" aria-hidden="true"></i></span>
+          <div><small>All bookings</small><strong id="booking-stat-all">0</strong></div>
+        </article>
+        <article class="booking-stat-card">
+          <span class="booking-stat-icon success"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
+          <div><small>Confirmed</small><strong id="booking-stat-confirmed">0</strong></div>
+        </article>
+        <article class="booking-stat-card">
+          <span class="booking-stat-icon warning"><i class="bi bi-calendar2-event" aria-hidden="true"></i></span>
+          <div><small>Upcoming</small><strong id="booking-stat-upcoming">0</strong></div>
+        </article>
+        <article class="booking-stat-card">
+          <span class="booking-stat-icon muted"><i class="bi bi-x-circle" aria-hidden="true"></i></span>
+          <div><small>Cancelled</small><strong id="booking-stat-cancelled">0</strong></div>
+        </article>
+      </div>
+
+      <section class="booking-table-card" aria-labelledby="booking-list-title">
+        <div class="booking-table-toolbar">
+          <div>
+            <p class="eyebrow text-accent mb-1">BOOKING HISTORY</p>
+            <h3 id="booking-list-title">Reservation details</h3>
+          </div>
+          <div class="booking-table-controls">
+            <label class="booking-search">
+              <i class="bi bi-search" aria-hidden="true"></i>
+              <span class="visually-hidden">Search bookings</span>
+              <input id="booking-search" type="search" placeholder="Search events or venues">
+            </label>
+            <select id="booking-status-filter" class="form-select booking-status-filter" aria-label="Filter booking status">
+              <option value="all">All statuses</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="cancelled">Cancelled</option>
+              <option value="upcoming">Upcoming</option>
+            </select>
+          </div>
+        </div>
+        <div class="booking-table-wrap">
+          <table class="booking-table">
+            <thead>
+              <tr>
+                <th>Booking</th>
+                <th>Event &amp; venue</th>
+                <th>Date</th>
+                <th>Tickets</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th><span class="visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="bookings-list"></tbody>
+          </table>
+        </div>
+      </section>
       <div id="bookings-empty" class="empty-state hidden">
         <div class="empty-icon" aria-hidden="true">♡</div>
         <h3>Nothing booked yet</h3>
@@ -155,16 +395,168 @@
       </div>
     </section>
 
+    <section id="profile-panel" class="view-panel hidden">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow text-accent">YOUR EVENTS ACCOUNT</p>
+          <h2>Your profile</h2>
+          <p class="section-subtitle">Keep your contact details current and revisit every ticket you’ve booked.</p>
+        </div>
+      </div>
+      <div class="profile-overview">
+        <div class="form-card profile-form-card">
+          <div class="profile-card-heading">
+            <div class="profile-avatar" id="profile-avatar" aria-hidden="true">E</div>
+            <div>
+              <h3>Personal details</h3>
+              <p class="muted-copy mb-0">Only your account can view and update these details.</p>
+            </div>
+          </div>
+          <form id="profile-form" class="row g-3">
+            <div class="col-12 col-md-6">
+              <label class="form-label" for="profile-name">Full name</label>
+              <input class="form-control" id="profile-name" name="name" maxlength="120" autocomplete="name" required>
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label" for="profile-email">Email address</label>
+              <input class="form-control" id="profile-email" name="email" type="email" maxlength="255" autocomplete="email" required>
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label" for="profile-phone">Phone number</label>
+              <input class="form-control" id="profile-phone" name="phone_number" type="tel" maxlength="32" autocomplete="tel" placeholder="+1 555 123 4567">
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label" for="profile-dob">Date of birth</label>
+              <input class="form-control" id="profile-dob" name="date_of_birth" type="date">
+            </div>
+            <div class="col-12 d-flex justify-content-end">
+              <button class="btn btn-accent px-4" type="submit">Save profile</button>
+            </div>
+          </form>
+        </div>
+        <aside class="profile-summary-card">
+          <p class="eyebrow">YOUR BOOKING SNAPSHOT</p>
+          <h3>Plans you’ve made</h3>
+          <div class="profile-summary-grid">
+            <div><strong id="profile-booking-total">—</strong><span>Bookings</span></div>
+            <div><strong id="profile-ticket-total">—</strong><span>Confirmed tickets</span></div>
+            <div><strong id="profile-value-total">—</strong><span>Confirmed booking value</span></div>
+          </div>
+          <p class="profile-summary-note">Booking value reflects confirmed reservations, not processed payments.</p>
+        </aside>
+      </div>
+      <div class="profile-history">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow text-accent">YOUR PAST AND UPCOMING PLANS</p>
+            <h2>Booking history</h2>
+          </div>
+        </div>
+        <div id="profile-bookings-list" class="row g-3"></div>
+        <div id="profile-bookings-empty" class="empty-state hidden">
+          <div class="empty-icon" aria-hidden="true">♡</div>
+          <h3>No booking history yet</h3>
+          <p>When you book tickets, you’ll find every detail here.</p>
+          <button class="btn btn-dark-pill" type="button" data-view="events">Explore events</button>
+        </div>
+      </div>
+    </section>
+
     <section id="admin-panel" class="view-panel hidden">
       <div class="section-heading">
         <div>
-          <p class="eyebrow text-accent">EVENT MANAGEMENT</p>
-          <h2>Admin workspace</h2>
+          <p class="eyebrow text-accent">PRIVATE ADMIN AREA</p>
+          <h2>Business dashboard</h2>
+          <p class="section-subtitle">A live snapshot of event inventory, bookings, and confirmed ticket value.</p>
+        </div>
+        <div class="admin-header-actions">
+          <label class="admin-header-search">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <span class="visually-hidden">Search events</span>
+            <input id="admin-event-search" type="search" placeholder="Search events">
+          </label>
+          <button class="btn btn-outline-secondary admin-refresh-button" type="button" id="admin-refresh">
+            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Refresh
+          </button>
+          <button class="btn btn-accent" type="button" data-admin-section="events">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> New event
+          </button>
         </div>
       </div>
-      <div class="form-card admin-form-card">
-        <h3 id="event-form-title">Add an event</h3>
-        <form id="event-form" class="row g-3">
+      <div id="admin-dashboard" class="admin-dashboard">
+        <div class="admin-metric-grid">
+          <article class="admin-metric-card"><span>Upcoming events</span><strong id="metric-upcoming-events">—</strong><small id="metric-total-events">— total events</small></article>
+          <article class="admin-metric-card"><span>Active bookings</span><strong id="metric-active-bookings">—</strong><small>Confirmed for future events</small></article>
+          <article class="admin-metric-card"><span>Confirmed tickets</span><strong id="metric-confirmed-tickets">—</strong><small><span id="metric-confirmed-bookings">—</span> confirmed bookings</small></article>
+          <article class="admin-metric-card admin-metric-highlight"><span>Confirmed booking value</span><strong id="metric-booking-value">—</strong><small>Confirmed reservations only</small></article>
+          <article class="admin-metric-card"><span>All bookings</span><strong id="metric-total-bookings">—</strong><small>Confirmed and cancelled</small></article>
+          <article class="admin-metric-card"><span>Cancelled booking value</span><strong id="metric-cancelled-value">—</strong><small><span id="metric-cancelled-bookings">—</span> cancelled bookings</small></article>
+          <article class="admin-metric-card"><span>Overall booking value</span><strong id="metric-total-booking-value">—</strong><small>Confirmed and cancelled reservations</small></article>
+        </div>
+        <div class="admin-finance-note"><span aria-hidden="true">ⓘ</span> Booking value is calculated from confirmed ticket reservations. This app does not process payments.</div>
+        <div class="admin-report-grid">
+          <section class="form-card admin-report-card">
+            <div class="admin-report-heading"><div><p class="eyebrow text-accent">EVENT PERFORMANCE</p><h3>Top events</h3></div></div>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead><tr><th>Event</th><th>Tickets</th><th>Seats left</th><th>Booking value</th></tr></thead>
+                <tbody id="admin-top-events"><tr><td colspan="4" class="admin-empty-row">Loading event performance…</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+          <section class="form-card admin-report-card">
+            <div class="admin-report-heading"><div><p class="eyebrow text-accent">LATEST TRANSACTIONS</p><h3>Recent transactions</h3></div></div>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead><tr><th>Event</th><th>Customer</th><th>Booked</th><th>Tickets</th><th>Status</th><th>Value</th></tr></thead>
+                <tbody id="admin-recent-bookings"><tr><td colspan="6" class="admin-empty-row">Loading recent bookings…</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+      <section class="form-card admin-booking-management" id="admin-booking-management">
+        <div class="booking-table-toolbar">
+          <div>
+            <p class="eyebrow text-accent mb-1">CUSTOMER RESERVATIONS</p>
+            <h3>Booking Management <span class="admin-event-count" id="admin-booking-count">—</span></h3>
+          </div>
+          <label class="admin-header-search">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <span class="visually-hidden">Search bookings</span>
+            <input id="admin-booking-search" type="search" placeholder="Search customer or event">
+          </label>
+        </div>
+        <div class="booking-table-wrap">
+          <table class="booking-table admin-booking-table">
+            <thead>
+              <tr>
+                <th>Booking</th>
+                <th>Customer</th>
+                <th>Event</th>
+                <th>Date</th>
+                <th>Tickets</th>
+                <th>Total</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="admin-bookings-list">
+              <tr><td colspan="7" class="booking-table-loading">Loading bookings…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <div class="admin-event-management">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow text-accent">EVENT MANAGEMENT</p>
+            <h2>Manage events</h2>
+            <p class="section-subtitle">Create, update, and remove events from this admin page.</p>
+          </div>
+        </div>
+        <div class="form-card admin-form-card">
+          <h3 id="event-form-title">Add an event</h3>
+          <form id="event-form" class="row g-3">
           <div class="col-12 col-md-4">
             <label class="form-label" for="event-code">Event code</label>
             <input class="form-control" id="event-code" name="event_code" maxlength="40" required>
@@ -191,7 +583,7 @@
             <input class="form-control" id="event-starts" name="starts_at" type="datetime-local" required>
           </div>
           <div class="col-12 col-md-3">
-            <label class="form-label" for="event-price">Ticket price ($)</label>
+            <label class="form-label" for="event-price">Ticket price (₹ INR)</label>
             <input class="form-control" id="event-price" name="ticket_price" type="number" min="0.01" step="0.01" required>
           </div>
           <div class="col-12 col-md-3">
@@ -202,16 +594,128 @@
             <button id="cancel-edit" class="btn btn-outline-secondary hidden" type="button">Cancel edit</button>
             <button class="btn btn-accent px-4" type="submit">Save event</button>
           </div>
-        </form>
+          </form>
+        </div>
+        <section class="form-card admin-event-list-card">
+          <div class="admin-report-heading">
+            <div>
+              <p class="eyebrow text-accent">EVENT INVENTORY</p>
+              <h3>All events <span class="admin-event-count" id="admin-event-count">—</span></h3>
+            </div>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table admin-event-table">
+              <thead><tr><th>Event</th><th>Category &amp; venue</th><th>Date</th><th>Price</th><th>Seats</th><th>Actions</th></tr></thead>
+              <tbody id="admin-event-list"><tr><td colspan="6" class="admin-empty-row">Loading events…</td></tr></tbody>
+            </table>
+          </div>
+          <p class="admin-hint mt-3 mb-0">Events with booking history are protected from deletion so customer records remain accurate.</p>
+        </section>
       </div>
-      <p class="admin-hint mt-3">To protect booking history, events with existing bookings cannot be deleted.</p>
+      <section class="form-card admin-inbox-card" aria-labelledby="admin-inbox-title">
+        <div class="admin-report-heading">
+          <div>
+            <p class="eyebrow text-accent">CAREERS INBOX</p>
+            <h3 id="admin-inbox-title">Messages <span class="admin-event-count" id="admin-message-count">—</span></h3>
+            <p class="admin-inbox-copy">Read messages from the Careers page here, then delete them when you’re done.</p>
+          </div>
+        </div>
+        <div id="admin-message-list" class="admin-message-list" aria-live="polite">
+          <p class="admin-empty-row">Loading messages…</p>
+        </div>
+      </section>
+    </section>
+
+    <section id="booking-detail-panel" class="view-panel hidden">
+      <div class="booking-detail-page-header">
+        <button class="btn btn-ghost" type="button" data-view="bookings">
+          <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to bookings
+        </button>
+        <button class="btn btn-outline-secondary" type="button" id="booking-detail-print">
+          <i class="bi bi-printer" aria-hidden="true"></i> Print details
+        </button>
+      </div>
+      <div id="booking-detail-content"></div>
+    </section>
+
+    <section id="careers-panel" class="view-panel hidden company-page">
+      <header class="company-page-hero careers-hero">
+        <div class="container">
+          <p class="eyebrow"><span class="live-dot"></span> CAREERS AT EVENTS</p>
+          <h1>Make room for<br><span>what’s next.</span></h1>
+          <p>Help us make it easier for people to find their next great experience.</p>
+        </div>
+      </header>
+      <div class="container career-content">
+        <div class="career-copy">
+          <p class="eyebrow text-accent">BUILD WITH US</p>
+          <h2>Good events start with good people.</h2>
+          <p>We’re always interested in meeting people who care about live experiences, thoughtful technology, and bringing communities together.</p>
+          <p>Tell us what you do, what you’re looking for, and how you’d like to contribute. Your message will appear in the private admin inbox, with an email notification when configured.</p>
+          <a class="career-direct-link" href="mailto:nikhilunikhil2004@gmail.com">Email Nikhil directly <span aria-hidden="true">↗</span></a>
+        </div>
+        <section class="career-message-card" aria-labelledby="career-message-title">
+          <p class="eyebrow text-accent">CAREERS &amp; IDEAS</p>
+          <h2 id="career-message-title">Send Nikhil a message</h2>
+          <p class="career-form-intro">Share a few details and we’ll get your message to the right place.</p>
+          <form id="careers-form" class="career-form">
+            <label class="form-label" for="career-name">Your name</label>
+            <input class="form-control" id="career-name" name="name" autocomplete="name" maxlength="120" required>
+            <label class="form-label" for="career-email">Email address</label>
+            <input class="form-control" id="career-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+            <label class="form-label" for="career-message">Your message</label>
+            <textarea class="form-control" id="career-message" name="message" rows="5" maxlength="5000" required></textarea>
+            <button class="auth-submit" type="submit">Send message <span aria-hidden="true">↗</span></button>
+          </form>
+          <p class="career-form-note">Messages are saved in the private admin inbox. Email notifications require server SMTP settings.</p>
+        </section>
+      </div>
+    </section>
+
+    <section id="ceo-panel" class="view-panel hidden company-page">
+      <div class="container ceo-page">
+        <div class="ceo-intro">
+          <p class="eyebrow text-accent">THE PEOPLE BEHIND EVENTS</p>
+          <h1>Meet our CEO.</h1>
+          <p>Building a better way to discover live shows, games, and experiences across India.</p>
+          <div class="ceo-nameplate">
+            <span>FOUNDER &amp; CEO</span>
+            <strong>NIKHIL U</strong>
+          </div>
+          <button class="btn btn-dark-pill" type="button" data-view="careers">Message Nikhil <span aria-hidden="true">↗</span></button>
+        </div>
+        <div class="ceo-photo-gallery" aria-label="Photos of Nikhil U">
+          <figure class="ceo-photo ceo-photo-primary">
+            <img src="{{ url_for('static', filename='images/nikhil-u-portrait-1.png') }}" alt="Nikhil U in a suit" width="768" height="1536" loading="lazy" decoding="async">
+          </figure>
+          <figure class="ceo-photo ceo-photo-secondary">
+            <img src="{{ url_for('static', filename='images/nikhil-u-portrait-2.png') }}" alt="Nikhil U wearing sunglasses" width="768" height="1152" loading="lazy" decoding="async">
+          </figure>
+        </div>
+      </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="container d-flex flex-column flex-sm-row justify-content-between gap-2">
-      <span><span class="brand-mark">g.</span> gather — make it a moment.</span>
-      <span>Good things happen together.</span>
+    <div class="container footer-layout">
+      <div class="footer-brand-block">
+        <a class="footer-brand" href="#" data-view="events"><img src="{{ url_for('static', filename='images/events-mark.svg') }}" alt="" class="brand-symbol"> events<span class="brand-period">.</span></a>
+        <p>Made for nights worth remembering.</p>
+      </div>
+      <nav class="footer-column" aria-label="Company">
+        <h2>Company</h2>
+        <button type="button" data-view="careers">Careers</button>
+        <button type="button" data-view="ceo">CEO · Nikhil U</button>
+      </nav>
+      <nav class="footer-column" aria-label="Explore">
+        <h2>Explore</h2>
+        <button type="button" data-view="events">Upcoming events</button>
+        <button type="button" data-view="auth">Sign in</button>
+      </nav>
+      <div class="footer-bottom">
+        <span>© 2026 Events</span>
+        <span>Celebrating the moments that bring us together.</span>
+      </div>
     </div>
   </footer>
 
@@ -259,7 +763,37 @@
     </div>
   </div>
 
+  <div class="modal fade" id="event-detail-modal" tabindex="-1" aria-labelledby="event-detail-title" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content event-detail-modal">
+        <button type="button" class="btn-close event-detail-close" data-bs-dismiss="modal" aria-label="Close event details"></button>
+        <div id="event-detail-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="booking-qr-modal" tabindex="-1" aria-labelledby="booking-qr-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+      <div class="modal-content booking-qr-modal-content">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow text-accent mb-1">YOUR EVENT TICKETS</p>
+            <h2 class="modal-title fs-5" id="booking-qr-title">Download ticket QR codes</h2>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close QR codes"></button>
+        </div>
+        <div class="modal-body">
+          <p class="muted-copy">Each ticket has a unique QR code. Download the ticket images or show them from your phone at event entry.</p>
+          <div class="ticket-qr-list" id="booking-qr-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toast-stack" role="region" aria-label="Notifications" aria-live="polite"></div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='js/ui.js', v=1) }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js', v=27) }}"></script>
 </body>
 </html>

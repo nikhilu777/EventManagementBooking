@@ -1,4 +1,6 @@
-from flask import Blueprint, jsonify, request
+import secrets
+
+from flask import Blueprint, current_app, jsonify, request
 from flask_jwt_extended import create_access_token
 from sqlalchemy.exc import IntegrityError
 
@@ -13,6 +15,17 @@ def _json_body():
     if not isinstance(data, dict):
         return None
     return data
+
+
+def _login_response(user, admin_code_verified=False):
+    claims = {"role": user.role}
+    if admin_code_verified:
+        claims["admin_code_verified"] = True
+    access_token = create_access_token(
+        identity=str(user.id),
+        additional_claims=claims,
+    )
+    return jsonify(access_token=access_token, user=user.to_dict()), 200
 
 
 @auth_bp.post("/register")
@@ -63,8 +76,47 @@ def login():
     if user is None or not user.check_password(password):
         return jsonify(error="unauthorized", message="Email or password is incorrect."), 401
 
-    access_token = create_access_token(
-        identity=str(user.id),
-        additional_claims={"role": user.role},
-    )
-    return jsonify(access_token=access_token, user=user.to_dict()), 200
+    if user.role == "admin":
+        return jsonify(
+            error="admin_login_required",
+            message="Administrator accounts must use the admin sign-in tab.",
+        ), 403
+
+    return _login_response(user)
+
+
+@auth_bp.post("/admin-login")
+def admin_login():
+    data = _json_body()
+    if data is None:
+        return jsonify(error="validation_error", message="A JSON object is required."), 400
+
+    email = data.get("email")
+    password = data.get("password")
+    code = data.get("code")
+    if not all(isinstance(value, str) and value for value in (email, password, code)):
+        return jsonify(
+            error="validation_error",
+            message="email, password, and code are required.",
+        ), 400
+
+    configured_code = current_app.config.get("ADMIN_ACCESS_CODE")
+    if not isinstance(configured_code, str) or not configured_code:
+        return jsonify(
+            error="configuration_error",
+            message="Administrator sign-in is not configured.",
+        ), 503
+
+    user = User.query.filter_by(email=email.strip().lower()).first()
+    if (
+        user is None
+        or user.role != "admin"
+        or not user.check_password(password)
+        or not secrets.compare_digest(code.strip(), configured_code)
+    ):
+        return jsonify(
+            error="unauthorized",
+            message="Administrator email, password, or access code is incorrect.",
+        ), 401
+
+    return _login_response(user, admin_code_verified=True)
